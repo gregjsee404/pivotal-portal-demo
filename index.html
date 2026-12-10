@@ -7,32 +7,67 @@
 <meta name="robots" content="noindex"><meta name="x" content="Sample client portal for a medical supply distributor. A clinic signs in with an emailed code, then views open invoices, a statement with aging, shipment tracking, documents, and places a reorder at its contract price.">
 <style>
 [hidden]{display:none!important}
-:root{--blue:#0077C5;--band:#EAF2FA;--ink:#22303c;--muted:#6b7785;--line:#e3e8ee;--red:#c0392b;--green:#1e8e5a;--amber:#b7791f}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f8fa;font-size:14px}
-a{color:var(--blue)}h1{font-size:22px;margin:0 0 16px}h2{margin:8px 0 20px}h3{font-size:14px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.banner{background:#fff4d6;color:#6b4e00;text-align:center;padding:8px 12px;font-size:13px;border-bottom:1px solid #f0d78c}
-.brand,.brand-lg{font-weight:700;color:var(--blue);font-size:18px}.brand span,.brand-lg span{color:var(--ink);font-weight:400}.brand-lg{font-size:26px;text-align:center}
-.login{display:flex;justify-content:center;align-items:center;min-height:85vh;padding:20px}
-.login-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:32px;width:100%;max-width:400px;box-shadow:0 4px 18px rgba(0,0,0,.05)}.login-card h2{text-align:center;font-weight:400}
-label{display:block;font-size:12px;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cfd8e1;border-radius:6px;font:inherit}
-td input{width:70px;text-align:right}
-.btn{border:1px solid #cfd8e1;background:#fff;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.wide{width:100%;margin-top:14px}.btn.link{border:0;background:none;color:var(--blue);padding:4px 6px}.btn.sm{padding:4px 10px;font-size:12px}
-.muted{color:var(--muted)}.small{font-size:12px}.error{color:var(--red)}.b{font-weight:700}.r{text-align:right}
-.top{display:flex;align-items:center;gap:24px;background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;flex-wrap:wrap}
-nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:none;padding:8px 12px;border-radius:6px;font:inherit;cursor:pointer;color:var(--muted)}nav button.active{background:var(--band);color:var(--blue);font-weight:600}
-.who{font-size:13px;color:var(--muted)}main{max-width:1150px;margin:0 auto;padding:28px 24px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
-.tile,.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}.t-label{font-size:12px;color:var(--muted)}.t-val{font-size:24px;font-weight:700;margin-top:4px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
-.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}.tbl th{background:#fafbfc;text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:10px}.tbl td{padding:10px;border-top:1px solid var(--line)}.tbl th.r,.tbl td.r{text-align:right}.chk{width:32px}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600}.pill.open{background:var(--band);color:var(--blue)}.pill.overdue{background:#fdecea;color:var(--red)}.pill.paid,.pill.delivered{background:#e6f4ec;color:var(--green)}.pill.shipped{background:#fff4d6;color:var(--amber)}
-.row-between{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.row-between h1{margin:0}
-.paybar{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin:14px 0}
-.list-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}
-.form{margin:18px 0}.readonly{background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:10px;line-height:1.6}
-.foot{text-align:center;color:var(--muted);font-size:12px;padding:30px}
-.modal{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}.modal-box{background:#fff;border-radius:10px;max-width:820px;width:100%;padding:40px 24px 24px;position:relative}.modal-x{position:absolute;right:10px;top:4px;border:0;background:none;font-size:24px;cursor:pointer}
+:root{--navy:#084A78;--navy-2:#0B5E97;--blue:#0077C5;--band:#EAF2FA;--ink:#0F1B2A;--muted:#64748B;--line:#E7ECF2;--bg:#F4F6FA;--red:#D64545;--green:#16A06A;--amber:#C98A1B;--r:14px;--shadow:0 1px 2px rgba(15,27,42,.04),0 6px 24px rgba(15,27,42,.06)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--navy-2);text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 18px;font-weight:700}h2{font-size:22px;letter-spacing:-.01em;margin:0}
+.banner{background:#FFF7E0;color:#7A5A00;text-align:center;padding:8px 12px;font-size:13px;border-bottom:1px solid #F3E3B0}
+.wordmark{font-weight:800;color:var(--navy);font-size:19px;letter-spacing:-.01em}.wordmark.light{color:#fff;font-size:26px}
+.logo{height:38px;display:block}.logo-w{height:56px;display:block}
+/* Sign in */
+.login{display:grid;grid-template-columns:1.1fr 1fr;min-height:calc(100vh - 40px)}
+.login-side{background:linear-gradient(160deg,#0B5E97 0%,#084A78 55%,#06375A 100%);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-side::after{content:"";position:absolute;right:-120px;bottom:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%)}
+.side-copy h1{font-size:40px;line-height:1.1;margin:0 0 14px;color:#fff;max-width:14ch}.side-copy p{font-size:17px;opacity:.85;max-width:40ch;margin:0}.side-foot{opacity:.7;font-size:13px}
+.login-card{align-self:center;justify-self:center;width:100%;max-width:400px;padding:40px 28px}.login-card h2{font-size:28px}.login-card>.muted{margin:4px 0 22px}
+@media(max-width:820px){.login{grid-template-columns:1fr}.login-side{padding:28px;min-height:auto}.side-copy h1{font-size:28px;margin-top:28px}.side-foot{display:none}}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:#334155}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #D5DDE6;border-radius:10px;font:inherit;font-size:16px;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--navy-2);box-shadow:0 0 0 4px rgba(11,94,151,.12)}
+td input{width:76px;text-align:right;padding:8px 10px}
+.btn{border:1px solid #D5DDE6;background:#fff;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink);transition:background .15s,transform .05s}
+.btn:hover{background:#F1F5F9}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy-2)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%;margin-top:18px;padding:13px}.btn.link{border:0;background:none;color:var(--navy-2);padding:0;font-weight:500;font-size:13px}.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.muted{color:var(--muted)}.small{font-size:13px}.error{color:var(--red);font-size:14px}.b{font-weight:700}.r{text-align:right}
+/* Shell */
+.top{display:flex;align-items:center;gap:28px;background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(8px);border-bottom:1px solid var(--line);padding:12px 32px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+nav button{border:0;background:none;padding:9px 14px;border-radius:999px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);transition:background .15s,color .15s}
+nav button:hover{color:var(--ink);background:#F1F5F9}nav button.active{background:var(--navy);color:#fff}
+.who{display:flex;align-items:center;gap:10px;font-size:13px}.cn{font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--band);color:var(--navy);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+main{max-width:1180px;margin:0 auto;padding:36px 32px 24px}
+@media(max-width:700px){.top{padding:10px 16px;gap:10px}main{padding:22px 16px}.who .cn{display:none}}
+/* Cards */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:16px}
+.tile,.card{background:#fff;border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.tile:first-child{background:linear-gradient(150deg,#0B5E97,#084A78);color:#fff}.tile:first-child .t-label{color:rgba(255,255,255,.75)}
+.t-label{font-size:13px;color:var(--muted);font-weight:500}.t-val{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.card h3{font-size:15px;margin:0 0 8px;font-weight:700;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}
+/* Tables */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:13px 14px;border-bottom:1px solid var(--line);background:#FAFBFD}
+.tbl td{padding:14px;border-bottom:1px solid var(--line)}.tbl tbody tr:last-child td{border-bottom:0}.tbl tbody tr:hover td{background:#F8FAFC}
+.tbl th.r,.tbl td.r{text-align:right}.tbl tfoot td{background:#FAFBFD;font-size:16px}.chk{width:40px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.open{background:#E8F1F9;color:var(--navy-2)}.pill.overdue{background:#FDECEC;color:var(--red)}.pill.paid,.pill.delivered{background:#E6F6EF;color:var(--green)}.pill.shipped{background:#FDF3E1;color:var(--amber)}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.row-between h1{margin:0}
+.row-between select{width:auto;padding:9px 12px}
+.paybar{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin:16px 0;padding:14px 18px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.form{margin:22px 0}.readonly{background:#fff;border-radius:10px;padding:14px;line-height:1.7;box-shadow:var(--shadow)}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:32px 16px}
+@media(max-width:700px){.tbl{display:block;overflow-x:auto}}
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(15,27,42,.5);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}
+.modal-box{background:#fff;border-radius:18px;max-width:860px;width:100%;padding:44px 28px 28px;position:relative;box-shadow:0 20px 60px rgba(15,27,42,.25)}
+.modal-x{position:absolute;right:14px;top:8px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--muted)}
+#tab-statement .doc{box-shadow:var(--shadow);border:0;border-radius:var(--r);overflow:hidden}
 /* Invoice / statement document (matches Pivotal's standard invoice PDF) */
 .doc{background:#fff;color:#333;font-size:12px;border:1px solid var(--line)}.doc .hdr{display:flex;gap:40px;padding:28px 30px}.doc h2{color:var(--blue);font-size:17px;letter-spacing:1px;margin:0 0 4px}
 .doc .sm{font-size:11px;line-height:1.5}.doc .band{background:var(--band);padding:22px 30px}.doc .row{display:flex;justify-content:space-between;gap:20px}.doc .lbl{font-weight:700;font-size:10px;margin-bottom:4px}.doc .v{line-height:1.6}
@@ -55,9 +90,13 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
 
 <!-- Sign in -->
 <section id="login" class="login" hidden>
+  <div class="login-side">
+    <img class="logo-w" src="https://pivotalmedsupply.com/wp-content/uploads/2023/08/logosmall2.png" alt="Pivotal Med Supply" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'wordmark light',textContent:'Pivotal Med Supply'}))">
+    <div class="side-copy"><h1>Your account, in one place.</h1><p>Invoices, statements, payments, reorders and shipment tracking for Pivotal Med Supply clients.</p></div>
+    <div class="side-foot">Questions? (866) 510-0040</div>
+  </div>
   <div class="login-card">
-    <div class="brand-lg">Pivotal <span>Med Supply</span></div>
-    <h2>Client Portal</h2>
+    <h2>Sign in</h2><p class="muted">to the Pivotal client portal</p>
     <div id="step-email">
       <label for="email">Work email</label>
       <input id="email" type="email" autocomplete="email" placeholder="you@yourclinic.com">
@@ -78,7 +117,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
 <!-- App -->
 <div id="app" hidden>
   <header class="top">
-    <div class="brand">Pivotal <span>Med Supply</span></div>
+    <div class="brand"><img class="logo" src="https://pivotalmedsupply.com/wp-content/uploads/2023/08/cropped-logosmall.png" alt="Pivotal Med Supply" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'wordmark',textContent:'Pivotal Med Supply'}))"></div>
     <nav id="tabs">
       <button data-tab="overview" class="active">Overview</button>
       <button data-tab="invoices">Invoices</button>
@@ -87,7 +126,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
       <button data-tab="shipments">Shipments</button>
       <button data-tab="documents">Documents</button>
     </nav>
-    <div class="who"><span id="client-name"></span><button id="sign-out" class="btn link">Sign out</button></div>
+    <div class="who"><span class="avatar" id="avatar"></span><div><div id="client-name" class="cn"></div><button id="sign-out" class="btn link">Sign out</button></div></div>
   </header>
 
   <main>
@@ -232,6 +271,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
   function showApp() {
     $('#login').hidden = true; $('#app').hidden = false;
     $('#client-name').textContent = D.client.name;
+    $('#avatar').textContent = D.client.contact.split(' ').map(w => w[0]).join('').slice(0, 2);
     $('#contact-name').textContent = D.client.contact.split(' ')[0];
     renderOverview(); renderInvoices(); renderStatement(); renderOrder(); renderShipments(); renderDocs();
   }
