@@ -32,7 +32,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
 .list-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.list-row:last-child{border:0}
 .form{margin:18px 0}.readonly{background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:10px;line-height:1.6}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:30px}
-.modal{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}.modal-box{background:#fff;border-radius:10px;max-width:820px;width:100%;padding:24px;position:relative}.modal-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(20,30,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:10}.modal-box{background:#fff;border-radius:10px;max-width:820px;width:100%;padding:40px 24px 24px;position:relative}.modal-x{position:absolute;right:10px;top:4px;border:0;background:none;font-size:24px;cursor:pointer}
 /* Invoice / statement document (matches Pivotal's standard invoice PDF) */
 .doc{background:#fff;color:#333;font-size:12px;border:1px solid var(--line)}.doc .hdr{display:flex;gap:40px;padding:28px 30px}.doc h2{color:var(--blue);font-size:17px;letter-spacing:1px;margin:0 0 4px}
 .doc .sm{font-size:11px;line-height:1.5}.doc .band{background:var(--band);padding:22px 30px}.doc .row{display:flex;justify-content:space-between;gap:20px}.doc .lbl{font-weight:700;font-size:10px;margin-bottom:4px}.doc .v{line-height:1.6}
@@ -40,6 +40,13 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
 .doc .tot{display:flex;justify-content:flex-end;margin-top:8px}.doc .tot div{width:220px;display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding:6px 0}
 .aging{display:grid;grid-template-columns:repeat(5,1fr);margin-top:16px;border:1px solid #ddd}.aging div{padding:8px;text-align:center;border-right:1px solid #ddd;font-size:11px}.aging div:last-child{border:0}.aging b{display:block;font-size:12px;margin-top:3px}
 @media print{body{background:#fff}.top,.foot,.banner,.no-print,.tab:not(.printing),.modal:not(.printing){display:none!important}main{padding:0;max-width:none}.doc{border:0}.modal.printing{position:static;background:none;padding:0}.modal.printing .modal-box{padding:0;max-width:none}.modal.printing .modal-x,.modal.printing .no-print{display:none}body.modal-print main{display:none}}
+
+/* Match the PDF invoice/statement */
+.doc{font-family:Helvetica,Arial,sans-serif}.doc h2{font-size:18px}.doc h3{font-size:14px;font-weight:400;color:#333;text-transform:none;letter-spacing:0;margin:18px 0 4px}
+.doc h4{font-size:13px;color:#1F3864;margin:26px 0 0}.bigdue{font-size:26px;font-weight:700;color:#1F3864}
+.doc table.st th{font-weight:700;font-size:10px;background:#f6f8fa;border-bottom:1px solid #bbb;padding:7px 6px}.doc table.st{margin-top:10px}
+.doc tr.t td{border-top:2px solid #333;font-weight:700;font-size:12px}.doc .b{font-weight:700}
+.doc .band .row>div{min-width:0}
 
 </style>
 </head>
@@ -156,6 +163,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const money = n => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const fmtNum = d => d ? `${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}` : '';
   const today = () => { const t = new Date(); t.setHours(12, 0, 0, 0); return t; };
   const daysPast = d => Math.floor((today() - new Date(d + 'T12:00:00')) / 864e5);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -219,7 +227,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
     if (inv.balance <= 0) return 'paid';
     return daysPast(inv.due) > 0 ? 'overdue' : 'open';
   }
-  const pill = s => `<span class="pill ${s}">${{ open: 'Open', overdue: 'Past due', paid: 'Paid', shipped: 'In transit', delivered: 'Delivered' }[s] || esc(s)}</span>`;
+  const pill = s => `<span class="pill ${s}">${{ open: 'Open', overdue: 'Past due', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered' }[s] || esc(s)}</span>`;
 
   function showApp() {
     $('#login').hidden = true; $('#app').hidden = false;
@@ -284,6 +292,7 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
   // Invoice document in Pivotal's standard invoice layout
   function invoiceDoc(i) {
     const c = D.client;
+    const sqcm = i.lines.reduce((t, [, sku, q]) => t + q * ((D.catalog.find(x => x.sku === sku) || {}).sqcm || 0), 0);
     const lines = i.lines.map(([name, sku, qty, rate], n) => {
       const c2 = D.catalog.find(x => x.sku === sku) || {};
       return `<tr><td>${n + 1}.</td><td><b>${esc(name)}</b></td><td>${esc(name)}${c2.sqcm ? ` (${c2.sqcm} sq cm)` : ''} – HCPCS ${esc(c2.hcpcs || 'A2045')} – SKU ${esc(sku)}</td><td class="r">${qty}</td><td class="r">${money(rate)}</td><td class="r">${money(qty * rate)}</td></tr>`;
@@ -292,12 +301,11 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
       <div class="sm" style="padding-top:20px">orders@pivotalmedsupply.com<br>+1 (866) 510-0040<br>www.pivotalmedsupply.com</div></div>
       <div class="band"><div class="row"><div><div class="lbl">Bill to</div><div class="v">${esc(c.name)}<br>${c.address.map(esc).join('<br>')}</div></div>
       <div style="width:240px"><div class="lbl">Ship to</div><div class="v">${esc(c.name)}<br>Attn: ${esc(c.contact)}<br>${c.address.map(esc).join('<br>')}</div></div></div><hr>
-      <div style="display:flex;gap:80px"><div><div class="lbl">Shipping info</div><div class="v">Ship via: ${esc(i.ship.via)}<br>Ship date: ${fmtDate(i.ship.date)}${i.ship.tracking ? `<br>Tracking no.: ${esc(i.ship.tracking)}` : ''}</div></div>
-      <div><div class="lbl">Invoice details</div><div class="v">Invoice no.: ${esc(i.no)}<br>Terms: ${esc(c.terms)}<br>Invoice date: ${fmtDate(i.date)}<br>Due date: ${fmtDate(i.due)}</div></div></div></div>
+      <div style="display:flex;gap:80px"><div><div class="lbl">Shipping info</div><div class="v">Ship via: ${esc(i.ship.via)}<br>Ship date: ${fmtNum(i.ship.date)}${i.ship.tracking ? `<br>Tracking no.: ${esc(i.ship.tracking)}` : ''}</div></div>
+      <div><div class="lbl">Invoice details</div><div class="v">Invoice no.: ${esc(i.no)}<br>Terms: ${esc(c.terms)}<br>Invoice date: ${fmtNum(i.date)}<br>Due date: ${fmtNum(i.due)}</div></div></div></div>
       <div class="pad"><table><tr><th>#</th><th>Product or service</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>${lines}</table>
-      <div class="tot"><div><b>Total</b><b>${money(i.total)}</b></div></div>
-      <div class="tot"><div><span>Balance due</span><b>${money(i.balance)}</b></div></div>
-      <p class="sm"><b>Note to customer</b><br>Order #${esc(i.order)}. Terms: ${esc(c.terms)}.</p></div></div>`;
+      <div class="tot"><div><b style="font-size:10px">Total</b><b style="font-size:16px">${money(i.total)}</b></div></div>
+      <div class="note"><h3>Note to customer</h3><div class="sm">Order #${esc(i.order)} – NovaShield Wound Matrix, ${sqcm} sq cm. Terms: ${esc(c.terms)}.</div></div></div></div>`;
   }
   function viewInvoice(no) {
     const i = D.invoices.find(x => x.no === no);
@@ -309,19 +317,30 @@ nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}nav button{border:0;background:no
 
   function renderStatement() {
     const c = D.client, open = D.invoices.filter(i => i.balance > 0).sort((a, b) => a.date.localeCompare(b.date));
-    const b = [0, 0, 0, 0, 0];
-    open.forEach(i => { const p = daysPast(i.due); b[p <= 0 ? 0 : p <= 30 ? 1 : p <= 60 ? 2 : p <= 90 ? 3 : 4] += i.balance; });
-    const total = b.reduce((s, x) => s + x, 0);
-    const asOf = today().toISOString().slice(0, 10);
-    $('#statement').innerHTML = `<div class="hdr"><div><h2>STATEMENT</h2><div class="sm"><b>Pivotal Med Supply, LLC</b><br>5009 Roswell Rd Ste 203<br>Sandy Springs, GA 30342-2205</div></div>
-      <div class="sm" style="padding-top:20px">orders@pivotalmedsupply.com<br>+1 (866) 510-0040<br>www.pivotalmedsupply.com</div></div>
-      <div class="band"><div class="row"><div><div class="lbl">To</div><div class="v">${esc(c.name)}<br>Attn: ${esc(c.contact)}<br>${c.address.map(esc).join('<br>')}</div></div>
-      <div><div class="lbl">Statement details</div><div class="v">Statement date: ${fmtDate(asOf)}<br>Terms: ${esc(c.terms)}<br>Total due: <b>${money(total)}</b></div></div></div></div>
-      <div class="pad"><table><tr><th>Invoice</th><th>Order</th><th>Invoice date</th><th>Due date</th><th class="r">Amount</th><th class="r">Balance</th></tr>
-      ${open.map(i => `<tr><td>#${esc(i.no)}</td><td>${esc(i.order)}</td><td>${fmtDate(i.date)}</td><td>${fmtDate(i.due)}</td><td class="r">${money(i.total)}</td><td class="r">${money(i.balance)}</td></tr>`).join('')}</table>
-      <div class="tot"><div><b>Total due</b><b>${money(total)}</b></div></div>
-      <div class="aging"><div>Current<b>${money(b[0])}</b></div><div>1–30 days past due<b>${money(b[1])}</b></div><div>31–60<b>${money(b[2])}</b></div><div>61–90<b>${money(b[3])}</b></div><div>Over 90<b>${money(b[4])}</b></div></div>
-      <p class="sm">Pay online at the Pivotal client portal, or mail a check to Pivotal Med Supply, LLC, 5009 Roswell Rd Ste 203, Sandy Springs, GA 30342-2205.</p></div>`;
+    const keys = ['Current', '1–30', '31–60', '61–90', 'Over 90'], b = [0, 0, 0, 0, 0];
+    let total = 0, past = 0, cum = 0;
+    const rows = open.map(i => {
+      const p = daysPast(i.due); total += i.balance;
+      b[p <= 0 ? 0 : p <= 30 ? 1 : p <= 60 ? 2 : p <= 90 ? 3 : 4] += i.balance;
+      if (p > 0) past += i.balance;
+      const st = p > 0 ? `<span style="color:#C0392B">${p} day${p > 1 ? 's' : ''} past due</span>` : p === 0 ? 'Due today' : `Due in ${-p} days`;
+      return `<tr><td class="b">${esc(i.no)}</td><td>${fmtNum(i.date)}</td><td>#${esc(i.order)}</td><td>${fmtNum(i.due)}</td><td>${st}</td><td class="r">${money(i.total)}</td><td class="r">${money(i.total - i.balance)}</td><td class="r b">${money(i.balance)}</td></tr>`;
+    }).join('');
+    const paidSum = open.reduce((s, i) => s + i.total - i.balance, 0), amtSum = open.reduce((s, i) => s + i.total, 0);
+    const up = [...open].sort((x, y) => x.due.localeCompare(y.due)).map(i => { cum += i.balance;
+      return `<tr><td>${fmtNum(i.due)}</td><td>${esc(i.no)}</td><td class="r">${money(i.balance)}</td><td class="r">${money(cum)}</td></tr>`; }).join('');
+    const t = today(), asOf = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    $('#statement').innerHTML = `<div class="hdr" style="justify-content:space-between"><div><h2>STATEMENT OF ACCOUNT</h2><div class="sm"><b>Pivotal Med Supply, LLC</b><br>5009 Roswell Rd Ste 203<br>Sandy Springs, GA 30342-2205</div></div>
+      <div class="sm" style="text-align:right">orders@pivotalmedsupply.com<br>+1 (866) 510-0040<br>www.pivotalmedsupply.com</div></div>
+      <div class="band"><div class="row"><div><div class="lbl">Customer</div><div class="v">${esc(c.name)}<br>Attn: ${esc(c.contact)}<br>${c.address.map(esc).join('<br>')}</div></div>
+      <div><div class="lbl">Statement details</div><div class="v">Statement date: ${fmtNum(asOf)}<br>Terms: ${esc(c.terms)} from date of shipment<br>Open invoices: ${open.length}</div></div>
+      <div style="text-align:right"><div class="lbl">Balance due</div><div class="bigdue">${money(total)}</div><div class="sm">Past due: ${money(past)}</div></div></div></div>
+      <div class="pad"><h4>Open invoices</h4>
+      <table class="st"><tr><th>Invoice #</th><th>Invoice date</th><th>Order #</th><th>Due date</th><th>Status</th><th class="r">Amount</th><th class="r">Paid</th><th class="r">Balance</th></tr>${rows}
+      <tr class="t"><td colspan="5">Total</td><td class="r">${money(amtSum)}</td><td class="r">${money(paidSum)}</td><td class="r">${money(total)}</td></tr></table>
+      <h4>Aging summary</h4><table class="st"><tr>${keys.map(k => `<th class="r">${k}</th>`).join('')}<th class="r">Total</th></tr><tr>${b.map(v => `<td class="r">${money(v)}</td>`).join('')}<td class="r b">${money(total)}</td></tr></table>
+      <h4>Upcoming due dates</h4><table class="st"><tr><th>Due date</th><th>Invoice #</th><th class="r">Amount</th><th class="r">Cumulative due</th></tr>${up}</table>
+      <p class="sm" style="margin-top:22px;color:#555">All invoices are tax exempt (medical products). If you have already sent payment, thank you, and please disregard the corresponding amounts.<br>Questions about this statement or remittance details: orders@pivotalmedsupply.com or 866-510-0040.</p></div>`;
   }
   $('#print-statement').onclick = () => { const t = $('#tab-statement'); t.classList.add('printing'); try { window.print(); } catch {} t.classList.remove('printing'); };
   function printModal() { const m = $('#modal'); m.classList.add('printing'); document.body.classList.add('modal-print'); try { window.print(); } catch {} m.classList.remove('printing'); document.body.classList.remove('modal-print'); }
